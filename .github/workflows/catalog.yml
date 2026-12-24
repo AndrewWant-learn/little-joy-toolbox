@@ -1,5 +1,5 @@
 name: Check catalog
-on: [push, pull_request]
+on: [pull_request, workflow_dispatch]
 permissions:
   contents: read
 jobs:
@@ -10,4 +10,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node little-joy-toolbox/build.mjs --check
+      - run: node --test catalog.test.mjs

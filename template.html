@@ -39,11 +39,11 @@ form{float:right}
 <p>Browse tools, read instructions and find the latest downloads.</p>
 <nav><input type="search" placeholder="Search tools…" aria-label="Search tools"><select aria-label="Category"><option value="">All categories</option></select></nav>
 <section aria-live="polite"></section>
-<footer><span id="count"></span><span>Little Joy Toolbox · v0.1.0</span></footer>
+<footer><span id="count"></span><span>Little Joy Toolbox · v0.2.0</span></footer>
 </main>
 <dialog aria-labelledby="title"><form method="dialog"><button>Close</button></form><h2 id="title"></h2><pre></pre></dialog>
 <script>
-const tools = []
+const tools = /* CATALOG */[]
 const online = location.protocol !== 'file:'
 const $ = selector => document.querySelector(selector)
 const list = $('section'), query = $('input'), filter = $('select')
@@ -56,11 +56,9 @@ $('#help').onclick=()=>show('Quick guide',`Using the library
 
 Search by name or description, or choose a category. Select Guide to read setup instructions. Open follows a local or web entry. For desktop apps, use Download and follow the installation steps in the guide.
 
-Adding a tool
+Source opens the tool's own repository. Download leads to its latest stable release when available.
 
-1. Create a folder such as image-resizer next to little-joy-toolbox.
-2. Add tool.json and README.md using the project README as a reference.
-3. Run Open Toolbox.cmd with Node.js installed to refresh the library. On other platforms run node little-joy-toolbox/build.mjs from the repository root and reopen index.html.`)
+Each tool lives in a separate repository. The public library checks for updates hourly. To refresh the local library, run Open Toolbox.cmd or node build.mjs in the portal folder. Local tools need tool.json and README.md in sibling folders.`)
 for(const category of [...new Set(tools.map(t=>t.category))].sort()) filter.add(new Option(category,category))
 function add(parent,tag,label,css=''){
   const el=document.createElement(tag)
@@ -92,6 +90,7 @@ function render(){
     add(info,'h2',t.name)
     add(info,'p',t.description)
     add(row,'button','Guide').onclick=()=>show(t.name,t.guide)
+    if(t.source) add(row,'a','Source').href=t.source
     if(t.launch) add(row,'a','Open').href=t.launch
     if(t.download) add(row,'a','Download').href=t.download
   }

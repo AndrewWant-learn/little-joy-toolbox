@@ -1,5 +1,7 @@
 node_modules/
 .pages/
+/index.html
+/index.html.tmp
 .env
 .env.*
 !.env.example
