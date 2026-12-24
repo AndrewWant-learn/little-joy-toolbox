@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Joy Toolbox</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f8f8f4;color:#183731;font:16px/1.55 system-ui,sans-serif}
+main{width:min(1040px,91%);margin:auto}
+header,footer,nav,.row{display:flex;align-items:center;gap:14px}
+header,footer{justify-content:space-between;padding:24px 0;font-size:14px}
+header{border-bottom:1px solid #dddeda}
+b{display:flex;align-items:center;gap:10px;font-size:17px}
+i{background:#184f42;color:#d4f684;border-radius:11px;font:26px/38px Georgia;text-align:center;width:38px}
+button,input,select,a{font:inherit;color:inherit;border:1px solid #d8ded9;border-radius:10px;padding:10px 16px;background:white}
+button,a,select{cursor:pointer;text-decoration:none;font-weight:600;font-size:14px}
+button:hover,a:hover,select:hover{border-color:#256d58}
+h1{font-size:clamp(40px,6vw,68px);letter-spacing:-.055em;line-height:1.1;margin:48px 0 12px}
+p,footer,small{color:#586d67;margin:0}
+nav{margin:32px 0 20px;flex-wrap:wrap}
+input{flex:1;min-width:180px}
+nav>*{height:48px}
+section{background:white;border:1px solid #dfe3dd;border-radius:18px;overflow:hidden}
+.row{padding:22px;flex-wrap:wrap;border-bottom:1px solid #e1e6df}
+.row:last-child{border:0}
+.info{flex:1;min-width:210px;overflow-wrap:anywhere}
+h2{letter-spacing:-.025em;line-height:1.25;margin:6px 0}
+.empty{text-align:center;padding:54px 20px 64px;background:radial-gradient(ellipse at top,#f3f9ec,white 68%)}
+.empty p{margin:10px auto 20px;max-width:460px}
+a,.primary{background:#174f42;color:white}
+dialog{width:min(680px,94%);color:inherit;border:0;border-radius:16px;padding:26px}
+dialog::backdrop{background:#142e2888}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.7 system-ui}
+form{float:right}
+</style>
+<main>
+<header><b><i>✳</i>Little Joy Toolbox</b><button id="help">Quick guide</button></header>
+<h1>Tool library</h1>
+<p>Browse tools, read instructions and find the latest downloads.</p>
+<nav><input type="search" placeholder="Search tools…" aria-label="Search tools"><select aria-label="Category"><option value="">All categories</option></select></nav>
+<section aria-live="polite"></section>
+<footer><span id="count"></span><span>Little Joy Toolbox · v0.1.0</span></footer>
+</main>
+<dialog aria-labelledby="title"><form method="dialog"><button>Close</button></form><h2 id="title"></h2><pre></pre></dialog>
+<script>
+const tools = /* CATALOG */[]
+const $ = selector => document.querySelector(selector)
+const list = $('section'), query = $('input'), filter = $('select')
+function show(title,body){
+  $('#title').textContent=title
+  $('pre').textContent=body
+  $('dialog').showModal()
+}
+$('#help').onclick=()=>show('Quick guide',`Using the library
+
+Search by name or description, or choose a category. Select Guide to read setup instructions. Open follows a local or web entry. For desktop apps, use Download and follow the installation steps in the guide.
+
+Adding a tool
+
+1. Create a folder such as image-resizer next to little-joy-toolbox.
+2. Add tool.json and README.md using the project README as a reference.
+3. Run Open Toolbox.cmd with Node.js installed to refresh the library. On other platforms run node little-joy-toolbox/build.mjs from the repository root and reopen index.html.`)
+for(const category of [...new Set(tools.map(t=>t.category))].sort()) filter.add(new Option(category,category))
+function add(parent,tag,label,css=''){
+  const el=document.createElement(tag)
+  el.textContent=label
+  el.className=css
+  parent.append(el)
+  return el
+}
+function render(){
+  list.replaceChildren()
+  const rows=tools.filter(t=>(!filter.value||filter.value===t.category)&&[t.name,t.description,t.id,t.category].join(' ').toLowerCase().includes(query.value.trim().toLowerCase()))
+  $('#count').textContent=rows.length+' of '+tools.length+(tools.length===1?' tool':' tools')
+  if(!rows.length){
+    const empty=add(list,'div','','empty')
+    empty.innerHTML='<svg width="104" height="84" viewBox="0 0 104 84" fill="none" stroke="#174f42" stroke-width="3" stroke-linejoin="round"><path d="M35 30V17Q35 12 40 12H64Q69 12 69 17V30"/><rect x="12" y="26" width="80" height="46" rx="9" fill="#d3ef87"/><path d="M12 45H92M43 57Q52 66 61 57"/><rect x="26" y="40" width="9" height="13" rx="3" fill="white"/><rect x="69" y="40" width="9" height="13" rx="3" fill="white"/></svg>'
+    add(empty,'h2',tools.length?'No matching tools':'Your toolbox is empty')
+    add(empty,'p',tools.length?'Try another keyword or category.':'Add your first project to see its version, guide and available downloads here.')
+    add(empty,'button',tools.length?'Clear filters':'How to add a tool','primary').onclick=tools.length?()=>{query.value=filter.value='';render()}:$('#help').onclick
+  }
+  for(const t of rows){
+    const row=add(list,'article','','row')
+    const info=add(row,'div','','info')
+    add(info,'small',t.category+' · v'+t.version)
+    add(info,'h2',t.name)
+    add(info,'p',t.description)
+    add(row,'button','Guide').onclick=()=>show(t.name,t.guide)
+    if(t.launch) add(row,'a','Open').href=t.launch
+    if(t.download) add(row,'a','Download').href=t.download
+  }
+}
+query.oninput=filter.onchange=render
+render()
+</script>
+</html>
