@@ -1,5 +1,7 @@
 # Little Joy Toolbox
 
+[Open the live toolbox](https://andrewwant-learn.github.io/little-joy-toolbox/)
+
 A personal collection of small apps, utilities and design projects. Each project has its own folder, guide and release history.
 
 ## Open the library
@@ -44,4 +46,6 @@ Commit the project and refreshed catalog together. Edit `little-joy-toolbox/temp
 
 ## Hosting
 
-For a public website, serve the catalog under `/little-joy-toolbox/` alongside each published web tool's folder. Preserve relative paths and deploy only public files. Keep installers in Releases or on a download server. Publishing the Git repository and hosting the website are separate steps.
+Each push to main rebuilds the GitHub Pages site from project metadata and guides. To publish a web tool, put its assets in its own public/ folder and set entry to public/index.html. Local-only entries are hidden on the website. The entire repository is public. Never commit secrets or private files.
+
+Run `node little-joy-toolbox/build.mjs --pages` from a clean checkout to preview the deployment files in .pages/. The build requires that folder to be absent to avoid including stale assets. Upload release packages separately.
